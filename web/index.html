@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Video Upload App</title>
+    <style>
+      body {
+        font-family: Arial;
+        max-width: 700px;
+        margin: auto;
+        padding: 20px;
+      }
+      video {
+        width: 100%;
+        margin-top: 10px;
+      }
+      .video-item {
+        margin-bottom: 25px;
+      }
+      input,
+      button {
+        margin-top: 10px;
+        display: block;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h2>Upload Video</h2>
+
+    <label>Video Title:</label>
+    <input type="text" id="videoTitle" placeholder="Enter a video title" />
+
+    <label>Select Video File:</label>
+    <input type="file" id="videoInput" accept="video/*" />
+
+    <button onclick="uploadVideo()">Upload</button>
+
+    <h2>Available Videos</h2>
+    <div id="videoList"></div>
+
+    <script>
+      async function uploadVideo() {
+        const title = document.getElementById("videoTitle").value.trim();
+        const file = document.getElementById("videoInput").files[0];
+
+        if (!title) {
+          alert("Please enter a title for the video.");
+          return;
+        }
+
+        if (!file) {
+          alert("Please select a video.");
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("videoFile", file);
+        formData.append("title", title);
+
+        const response = await fetch("http://localhost:3000/upload", {
+          method: "POST",
+          body: formData,
+        });
+
+        const result = await response.json();
+
+        if (response.ok) {
+          alert("Upload successful!");
+          document.getElementById("videoTitle").value = "";
+          document.getElementById("videoInput").value = "";
+          loadVideos();
+        } else {
+          alert("Upload failed.");
+          console.log(result);
+        }
+      }
+
+      async function loadVideos() {
+        const response = await fetch("http://localhost:3000/videos");
+        const videos = await response.json();
+
+        const listDiv = document.getElementById("videoList");
+        listDiv.innerHTML = "";
+
+        videos.forEach((video) => {
+          const div = document.createElement("div");
+          div.className = "video-item";
+
+          div.innerHTML = `
+            <strong>${video.title}</strong><br>
+            <video controls src="${video.url}"></video>
+        `;
+
+          listDiv.appendChild(div);
+        });
+      }
+
+      loadVideos();
+    </script>
+  </body>
+</html>
